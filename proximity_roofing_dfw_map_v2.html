@@ -1,0 +1,121 @@
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<style>
+#rr-map { width: 100%; height: 580px; border-radius: 16px; overflow: hidden; }
+.loc-label {
+  background: rgba(255,255,255,0.92) !important;
+  border: 1px solid #d0d8e4 !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  color: #1a2d3f !important;
+  font: 500 11px/1.3 system-ui, sans-serif !important;
+  padding: 3px 7px !important;
+  white-space: nowrap !important;
+}
+.loc-label:before { display: none !important; }
+.rr-legend {
+  position: absolute;
+  bottom: 24px; left: 14px; z-index: 999;
+  background: rgba(255,255,255,0.93);
+  border: 1px solid #d0d8e4;
+  border-radius: 10px;
+  padding: 9px 13px;
+  font: 12px/1.4 system-ui, sans-serif;
+  color: #1a2d3f;
+}
+.rr-legend span {
+  display: inline-block; width: 10px; height: 10px;
+  border-radius: 50%; background: #38b6ff;
+  border: 2px solid #124e78; margin-right: 7px; vertical-align: -1px;
+}
+.leaflet-control-zoom a { background: #fff; border: 1px solid #d0d8e4; color: #3a4a5f; }
+.leaflet-control-zoom a:hover { background: #38b6ff; color: #00131f; }
+</style>
+
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Map of DFW cities served by Proximity Roofing</h2>
+
+<div style="position:relative;">
+  <div id="rr-map"></div>
+  <div class="rr-legend"><span></span>Proximity Roofing service area</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const cities = [
+  { name:"Dallas",               lat:32.7767, lng:-96.7970 },
+  { name:"Fort Worth",           lat:32.7555, lng:-97.3308 },
+  { name:"Arlington",            lat:32.7357, lng:-97.1081 },
+  { name:"Plano",                lat:33.0198, lng:-96.6989 },
+  { name:"Frisco",               lat:33.1507, lng:-96.8236 },
+  { name:"McKinney",             lat:33.1972, lng:-96.6397 },
+  { name:"Garland",              lat:32.9126, lng:-96.6389 },
+  { name:"Irving",               lat:32.8140, lng:-96.9489 },
+  { name:"Denton",               lat:33.2148, lng:-97.1331 },
+  { name:"Richardson",           lat:32.9483, lng:-96.7299 },
+  { name:"Lewisville",           lat:33.0462, lng:-97.0641 },
+  { name:"Mesquite",             lat:32.7668, lng:-96.5992 },
+  { name:"Allen",                lat:33.1032, lng:-96.6705 },
+  { name:"Flower Mound",         lat:33.0145, lng:-97.0964 },
+  { name:"Rockwall",             lat:32.9293, lng:-96.4597 },
+  { name:"North Richland Hills", lat:32.8343, lng:-97.2289 },
+  { name:"Euless",               lat:32.8371, lng:-97.0819 },
+  { name:"Bedford",              lat:32.8440, lng:-97.1430 },
+  { name:"Mansfield",            lat:32.5632, lng:-97.1417 },
+  { name:"Benbrook",             lat:32.6818, lng:-97.4625 },
+  { name:"Weatherford",          lat:32.7596, lng:-97.7974 },
+  { name:"Granbury",             lat:32.4418, lng:-97.7947 },
+  { name:"Aledo",                lat:32.6957, lng:-97.6058 },
+  { name:"Forney",               lat:32.7479, lng:-96.4697 },
+  { name:"Terrell",              lat:32.7357, lng:-96.2752 },
+  { name:"The Colony",           lat:33.0862, lng:-96.8897 },
+  { name:"Little Elm",           lat:33.1629, lng:-96.9375 },
+  { name:"Prosper",              lat:33.2362, lng:-96.8006 },
+  { name:"Celina",               lat:33.3251, lng:-96.7836 },
+  { name:"Corinth",              lat:33.1454, lng:-97.0697 },
+  { name:"DeSoto",               lat:32.5896, lng:-96.8572 },
+  { name:"Cedar Hill",           lat:32.5885, lng:-96.9561 },
+  { name:"Duncanville",          lat:32.6518, lng:-96.9083 },
+  { name:"Lancaster",            lat:32.5918, lng:-96.7561 },
+  { name:"Red Oak",              lat:32.5157, lng:-96.8047 },
+  { name:"Seagoville",           lat:32.6418, lng:-96.5602 },
+  { name:"Balch Springs",        lat:32.7282, lng:-96.6252 }
+];
+
+const map = L.map('rr-map', { scrollWheelZoom: false, zoomControl: true });
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  attribution: '&copy; OpenStreetMap &copy; CARTO',
+  subdomains: 'abcd', maxZoom: 19
+}).addTo(map);
+
+const markers = cities.map(c => {
+  L.circle([c.lat, c.lng], {
+    radius: 7000,
+    color: '#124e78', weight: 1,
+    fillColor: '#38b6ff', fillOpacity: 0.13,
+    dashArray: '4 4'
+  }).addTo(map);
+
+  const m = L.circleMarker([c.lat, c.lng], {
+    radius: 6, weight: 2,
+    color: '#124e78',
+    fillColor: '#38b6ff',
+    fillOpacity: 1
+  }).addTo(map);
+
+  m.bindTooltip(c.name, {
+    permanent: true, direction: 'right',
+    offset: [9, 0], className: 'loc-label', opacity: 1
+  });
+
+  m.bindPopup(`<strong style="color:#124e78">${c.name}</strong><br><span style="font-size:12px;color:#6a7789">Proximity Roofing serves this area</span>`);
+
+  m.on('mouseover', function() { this.setStyle({ fillColor: '#9792e3', radius: 9 }); });
+  m.on('mouseout',  function() { this.setStyle({ fillColor: '#38b6ff', radius: 6 }); });
+
+  return m;
+});
+
+const group = L.featureGroup(markers);
+map.fitBounds(group.getBounds(), { padding: [60, 60] });
+</script>
